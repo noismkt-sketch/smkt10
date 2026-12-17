@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ท่องเว็บอย่างปลอดภัย | SafeSurf</title>
+<link rel="preload" href="art.png" as="image">
+<link rel="preload" href="style.css" as="style">
+<style>
+#introScreen{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;color:white;overflow:hidden;text-align:center;background:radial-gradient(ellipse at 50% 42%,#134ab0 0%,#081e56 37%,#040d26 78%);font:16px/1.6 Tahoma,sans-serif}
+#introScreen[open]{display:grid;place-items:center}
+#introScreen::backdrop{background:transparent}
+#introScreen::before{content:'';position:absolute;inset:0;background:radial-gradient(#83dfff55 1px,transparent 1.5px) center/32px 32px;mask-image:radial-gradient(ellipse,#000,transparent 75%);pointer-events:none}
+#introScreen.leaving{opacity:0;transition:opacity .35s ease-in;pointer-events:none}
+#introScreen .mark{position:relative;width:min(218px,52vw,40vh);aspect-ratio:1;display:grid;place-items:center;margin:0 auto 22px;border:1px solid #5fdcff40;border-radius:50%;box-shadow:0 0 70px #167aff55,inset 0 0 38px #2edcff25}
+#introScreen .mark:before,#introScreen .mark:after{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#66f7ff;border-right-color:#239aff;filter:drop-shadow(0 0 7px cyan);animation:sweep 1.7s linear infinite}
+#introScreen .mark:after{inset:10%;border-width:2px;border-top-color:#fff;border-right-color:#937cff;animation: sweep 1.3s linear infinite reverse}
+#introScreen svg{width:60%;height:60%;filter:drop-shadow(0 12px 14px #001446aa);stroke-linejoin:round;stroke-width:3;animation:crest .65s ease-out both}
+#introScreen .tick{stroke-dasharray:80;animation:drawTick .55s .4s ease-out both}
+#introScreen .word{font:bold clamp(34px,7vw,52px) Arial;letter-spacing:-2px}
+#introScreen .word span{color:#67ebff}
+#introScreen .caption{color:#c5e6ff;margin:8px 0 22px}
+#introScreen .meter{width:min(240px,70vw);height:4px;background:#ffffff20;border-radius:4px;margin:auto}
+#introScreen .meter:after{content:'';display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#417cff,#60ffff);box-shadow:0 0 16px #27eaff;transform-origin:left;transform:scaleX(var(--progress,.08));transition:transform .55s ease}
+#introScreen button{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));right:6%;color:white;background:#ffffff10;border:1px solid #ffffff55;border-radius:28px;padding:8px 20px;cursor:pointer;font:15px Tahoma,sans-serif}
+#introScreen button:hover{background:#ffffff35}
+html:has(#introScreen[open]){overflow:hidden}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@keyframes crest{from{opacity:0;transform:perspective(400px) rotateY(-75deg) scale(.5)}}
+@keyframes drawTick{from{stroke-dashoffset:80}to{stroke-dashoffset:0}}
+#introScreen .status{font:14px/1.6 Tahoma,sans-serif;color:#92ecff;margin:12px auto}
+#introScreen label{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font:14px Tahoma,sans-serif;color:#d3e4ff;padding:8px}
+#introScreen input{width:17px;height:17px;accent-color:#237bff}
+@media(max-height:540px){#introScreen .mark{width:24vh;margin-bottom:6px}#introScreen .status{margin:4px}#introScreen button{bottom:auto;top:8px;right:8px}}
+@media(max-height:450px){#introScreen .mark{width:29vh;margin-bottom:6px}#introScreen .word{font-size:30px}#introScreen .caption{margin:3px 0 10px}}
+</style>
+</head>
+<body data-page="0">
+<dialog id="introScreen" aria-label="ยินดีต้อนรับสู่ SafeSurf">
+ <div>
+  <div class="mark">
+   <svg viewBox="0 0 120 128" aria-hidden="true">
+    <defs><linearGradient id="shieldBlue" x2=".45" y2="1"><stop stop-color="#82fcff"/><stop offset=".45" stop-color="#228aff"/><stop offset="1" stop-color="#1434bc"/></linearGradient></defs>
+    <path d="M60 6 112 26V59Q110 99 60 122Q10 99 8 59V26Z" fill="url(#shieldBlue)" stroke="#9dfaff"/>
+    <path d="M60 16 102 33V58Q100 92 60 111Q20 92 18 58V33Z" fill="#072f9d" stroke="#69cfff"/>
+    <path d="M60 18 20 34V58Q22 90 60 109Z" fill="#237bff" stroke="none"/>
+    <path class="tick" d="M36 61 53 78 85 43" fill="none" stroke="white" style="stroke-width:10;stroke-linecap:round"/>
+   </svg>
+  </div>
+  <div class="word">Safe<span>Surf</span></div>
+  <div class="caption">ท่องเว็บอย่างปลอดภัย</div>
+  <div class="meter" aria-hidden="true"></div><div class="status" role="status">กำลังเตรียมหน้าแรก…</div><label><input type="checkbox">ข้ามหน้าเปิดในครั้งถัดไป</label>
+ </div>
+ <button type="button">ข้าม ›</button>
+</dialog>
+<script>
+(()=>{
+ const screen=document.getElementById('introScreen')
+ const status=screen.querySelector('.status')
+ const box=screen.querySelector('input')
+ const key='safeSurf.skipIntro'
+ let skip=false
+ try{skip=localStorage.getItem(key)==='yes'}catch{box.parentElement.hidden=true;box.parentElement.style.display='none'}
+ function remember(value){
+  try{localStorage.setItem(key,value?'yes':'no');skip=value;box.checked=value}
+  catch{box.checked=false;status.textContent='เบราว์เซอร์ไม่อนุญาตให้บันทึกตัวเลือก'}
+ }
+ box.onchange=()=>remember(box.checked)
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const active=screen.showModal&&!reduced&&!skip
+ if(active){
+  screen.querySelector('button').onclick=()=>screen.close()
+  screen.addEventListener('close',()=>screen.remove(),{once:true})
+  screen.showModal()
+  setTimeout(()=>{if(screen.open)screen.close()},4000)
+ }else screen.remove()
+ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+ const minimum=delay(1750)
+ const image=new Image()
+ const picture=new Promise(resolve=>{
+  image.onload=()=>resolve(true)
+  image.onerror=()=>resolve(false)
+  image.src='art.png'
+ })
+ document.addEventListener('DOMContentLoaded',async()=>{
+  const footer=document.querySelector('.quick')
+  if(!footer)return
+  const setting=document.createElement('button')
+  setting.className='introSetting'
+  function update(){setting.textContent=skip?'เปิดฉากต้อนรับครั้งถัดไป':'ข้ามฉากต้อนรับครั้งถัดไป'}
+  setting.onclick=()=>{const before=skip;remember(!skip);update();if(before===skip)setting.textContent='บันทึกตัวเลือกไม่ได้'}
+  box.addEventListener('change',update)
+  update()
+  if(!reduced)footer.append(setting)
+  screen.style.setProperty('--progress','.62')
+  status.textContent='กำลังเตรียมภาพประกอบ…'
+  const loaded=await Promise.race([picture,delay(2400).then(()=>false)])
+  if(!loaded){
+   const art=document.querySelector('.a0')
+   if(art){art.classList.add('fallbackShield');art.innerHTML=screen.querySelector('.mark').innerHTML.replaceAll('shieldBlue','heroBlue');art.setAttribute('aria-label','โล่ SafeSurf')}
+  }
+  screen.style.setProperty('--progress','1')
+  status.textContent='พร้อมเข้าเรียนรู้แล้ว'
+  await Promise.all([minimum,delay(550)])
+  if(screen.open){screen.classList.add('leaving');setTimeout(()=>screen.close(),360)}
+ })
+})()
+</script>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+<script defer src="qr.js"></script><script defer src="plus.js"></script></body>
+</html>
+
+
+
